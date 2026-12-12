@@ -7,10 +7,10 @@
     "path": "versions/2026-12-11-0055-gemini-4-neon.html"
   },
   {
-    "id": "2026-12-12-1900-d-ai-caleb",
-    "model": "D:AI Caleb",
+    "id": "2026-12-12-1900-codex-gpt-6.3-astra",
+    "model": "Codex GPT-6.3-Astra",
     "date": "2026.12.12",
     "testedAt": "2026-12-12T19:00:45+08:00",
-    "path": "versions/2026-12-12-1900-d-ai-caleb.html"
+    "path": "versions/2026-12-12-1900-codex-gpt-6.3-astra.html"
   }
 ]

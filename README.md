@@ -45,13 +45,15 @@
    rtk proxy python tools/experiment.py finish
    ```
 
-   命令负责本地归档、追加 `versions.json`、更新首页；不执行 Git 操作。历史原件不修改。
+   命令负责本地归档、追加 `versions.json`、更新首页，并自动把所有历史页面内嵌的版本选择器同步为完整列表（只改公共外壳，不改旧作品区域与播放逻辑）；不执行 Git 操作。
 
 4. 检查一致性：
 
    ```powershell
    rtk proxy python tools/experiment.py check
    ```
+
+   `check` 会同时校验所有归档页面的版本选择器是否与 `versions.json` 一致。建议再实测一次「最新页 → 旧页 → 最新页」往返切换（`file://` 与 HTTP 都测）。
 
 `versions.json` 是唯一维护的版本目录。工具自动把当时的选项写入 HTML，方便离线打开；在线时会读取最新目录。归档文件名包含日期、时分和模型名，已存在的文件不会被覆盖。旧实验保留原始排版。
 

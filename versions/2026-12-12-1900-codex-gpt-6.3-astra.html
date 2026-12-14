@@ -257,6 +257,7 @@
         <select id="edition" aria-label="选择历史模型版本">
           <option value="versions/2026-12-11-0055-gemini-4-neon.html">2026.12.11 00:55 · Gemini 4 Neon</option>
           <option selected value="versions/2026-12-12-1900-codex-gpt-6.3-astra.html">2026.12.12 19:00 · Codex GPT-6.3-Astra</option>
+          <option value="versions/2026-12-14-2155-deepseek-flash.html">2026.12.14 21:55 · deepseek-flash</option>
         </select>
       </div>
     </section>
@@ -294,7 +295,7 @@
   edition.addEventListener('change', () => location.assign(new URL(edition.value, root)));
   // The embedded options also work when opened directly from disk.
   if (location.protocol !== 'file:') {
-    fetch(new URL('versions.json', root)).then(response => response.json()).then(versions => {
+    fetch(new URL('versions.json', root), { cache: 'no-cache' }).then(response => response.json()).then(versions => {
       if (!versions.some(v => v.id === VERSION_ID)) return;
       edition.replaceChildren(...versions.map(v => {
         return new Option(`${v.date} ${v.testedAt.slice(11,16)} · ${v.model}`, v.path, v.id === VERSION_ID, v.id === VERSION_ID);

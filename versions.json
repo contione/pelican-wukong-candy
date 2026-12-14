@@ -12,5 +12,12 @@
     "date": "2026.12.12",
     "testedAt": "2026-12-12T19:00:45+08:00",
     "path": "versions/2026-12-12-1900-codex-gpt-6.3-astra.html"
+  },
+  {
+    "id": "2026-12-14-2155-deepseek-flash",
+    "model": "deepseek-flash",
+    "date": "2026.12.14",
+    "testedAt": "2026-12-14T21:55:40+08:00",
+    "path": "versions/2026-12-14-2155-deepseek-flash.html"
   }
 ]

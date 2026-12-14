@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7efe2">
+  <meta name="description" content="鹈鹕骑自行车 · SVG 2D 动画实验 · deepseek-flash · 2026.12.14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='19' cy='23' r='16' fill='%23ff731c'/%3E%3Cpath d='M18 8Q19 -2 35 2Q30 12 18 8' fill='%23107369'/%3E%3C/svg%3E">
+  <title>鹈鹕骑自行车 · deepseek-flash · 2026.12.14 | Pelican Cycle Lab</title>
+  <style>
+    :root {
+      --paper: #f7efe2;
+      --paper-deep: #ecdfc8;
+      --ink: #2a2433;
+      --muted: #6a6070;
+      --line: #dccfb8;
+      --amber: #d9822b;
+      --teal: #2f6f73;
+      --teal-soft: #dcefea;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --serif: Georgia, "Times New Roman", "Songti SC", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    main { max-width: 1260px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 52px) 36px; }
+    .mast { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0 16px; border-bottom: 2px solid var(--ink); font: 700 12px/1 var(--mono); letter-spacing: .09em; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--amber); color: var(--paper); flex: none; }
+    .mast-right { display: flex; align-items: center; gap: 18px; }
+    .mast-link { color: var(--ink); text-decoration: none; border-bottom: 1.5px solid var(--teal); padding-bottom: 2px; }
+    .mast-link:hover { color: var(--amber); border-bottom-color: var(--amber); }
+    .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 26px 0 20px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1.2 var(--mono); letter-spacing: .13em; color: var(--teal); }
+    .kicker-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+    h1 { overflow-wrap: anywhere; margin: 6px 0 0; font: 400 clamp(38px, 5.5vw, 80px)/1.02 var(--serif); letter-spacing: -.045em; }
+    h1 i { color: var(--amber); }
+    .notes { border-left: 3px solid var(--teal); padding-left: 16px; max-width: 350px; }
+    .notes b { display: block; font-size: 18px; letter-spacing: .06em; }
+    .notes p { margin: 5px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
+    .stage { margin: 0; border: 1.5px solid var(--ink); background: #f2b27a; box-shadow: 0 12px 28px rgba(42, 36, 51, .1); }
+    .window { overflow: hidden; }
+    .window svg { display: block; width: 100%; height: auto; }
+    .plate { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: var(--ink); color: #f7e3c0; font: 700 10.5px/1.3 var(--mono); letter-spacing: .12em; }
+    .plate-right { display: flex; align-items: center; gap: 14px; color: #9fd8cf; }
+    .plate-distance { color: #ffc978; font-variant-numeric: tabular-nums; }
+    .tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .playback { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    button, select { min-height: 40px; font: 600 13px/1 var(--sans); color: var(--ink); cursor: pointer; }
+    button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--ink); background: transparent; padding: 0 14px; }
+    button:hover, select:hover { background: var(--paper-deep); }
+    #play { background: var(--ink); color: var(--paper); min-width: 118px; }
+    #play:hover { background: #463d52; }
+    .speed { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .speed input { width: 96px; accent-color: var(--amber); cursor: pointer; }
+    .speed output { font: 700 13px var(--mono); color: var(--ink); min-width: 4.2ch; }
+    .status { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: var(--teal-soft); color: #22575a; font: 600 11.5px/1.2 var(--sans); }
+    .status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+    .status.paused { background: #f3e2c8; color: #7d4c1d; }
+    .status.paused .dot { background: var(--amber); }
+    .edition { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .edition label { font: 700 11px/1 var(--mono); letter-spacing: .1em; color: var(--muted); }
+    .edition select { max-width: 100%; background: var(--paper); border: 1.5px solid var(--line); padding: 4px 10px; min-width: 250px; }
+    .meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; padding: 18px 0 14px; border-bottom: 1px solid var(--line); }
+    .meta-label { display: block; font: 700 10px/1.2 var(--mono); letter-spacing: .13em; color: var(--muted); margin-bottom: 6px; }
+    .meta-value { overflow-wrap: anywhere; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .meta-sub { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .foot { overflow-wrap: anywhere; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font: 600 10.5px/1.6 var(--mono); letter-spacing: .05em; color: var(--muted); }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+    @media (min-width: 761px) and (max-width: 1100px) {
+      .playback { gap: 8px; }
+      #play { min-width: 100px; }
+      .speed input { width: 80px; }
+      .tools { gap: 12px; }
+    }
+    @media (max-width: 760px) {
+      .mast { font-size: 10.5px; padding: 16px 0 12px; }
+      .mast-vol { display: none; }
+      .intro { display: block; padding: 20px 0 16px; }
+      .notes { margin-top: 14px; max-width: none; }
+      .notes b { font-size: 16px; }
+      .plate { font-size: 9.5px; padding: 9px 12px; }
+      .tools { gap: 12px; }
+      .edition { width: 100%; justify-content: space-between; }
+      .edition select { flex: 1; min-width: 0; }
+      .meta { grid-template-columns: 1fr 1fr; }
+      .meta-note-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 440px) {
+      .playback { gap: 8px; }
+      .playback button { padding: 0 10px; }
+      #play { min-width: 96px; }
+      .speed input { width: 68px; }
+      .plate-dir { display: none; }
+      .meta { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 370px) {
+      .edition { align-items: stretch; flex-direction: column; gap: 6px; }
+      .edition select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="mast">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg width="24" height="22" viewBox="0 0 29 24"><path d="M3 14q5 4 10 0 3-3 2-7 0-5 5-4l2 2 6 3-8 1q0 11-10 11-4 0-7-6Z" fill="currentColor"/></svg>
+        </span>
+        PELICAN CYCLE LAB
+      </div>
+      <div class="mast-right">
+        <span class="mast-vol">FIELD NOTES / VOL. 03</span>
+        <a class="mast-link" href="https://github.com/contione/pelican-wukong-candy" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span>MOTION STUDY &nbsp;/&nbsp; 003</div>
+        <h1><!-- EDIT:heading -->Cloud <i>Candy 21.</i><!-- /EDIT --></h1>
+      </div>
+      <div class="notes">
+        <b><!-- EDIT:name -->云端的 21 颗糖<!-- /EDIT --></b>
+        <p><!-- EDIT:description -->朝霞里，孙悟空驾驶齐天大圣号，鹈鹕在机翼上蹬着自行车，展开的双翅托起北极熊，秦始皇骑在熊背上拧螺丝，喊出糖果题的答案：21。<!-- /EDIT --></p>
+      </div>
+    </section>
+
+    <figure class="stage">
+      <div class="window">
+        <svg id="scene" viewBox="0 0 1200 530" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="art-title art-desc" xmlns="http://www.w3.org/2000/svg">
+          <!-- EDIT:svg -->
+          <title id="art-title">金云机翼上的 21 颗糖 · deepseek-flash</title>
+          <desc id="art-desc">朝霞中，孙悟空驾驶齐天大圣号大型螺旋桨飞机；鹈鹕在机翼上踩着自行车，展开双翅托起北极熊，秦始皇骑在熊背上拧紧一颗黄铜螺丝，鹈鹕大喊出糖果谜题的答案 21。</desc>
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#223a63"/>
+              <stop offset=".42" stop-color="#5b6f9c"/>
+              <stop offset=".72" stop-color="#e6886b"/>
+              <stop offset="1" stop-color="#ffd28a"/>
+            </linearGradient>
+            <radialGradient id="sunGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff2c8"/>
+              <stop offset=".62" stop-color="#ffc56e"/>
+              <stop offset="1" stop-color="#ff9862"/>
+            </radialGradient>
+            <linearGradient id="planeGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fffaf0"/>
+              <stop offset="1" stop-color="#eac9a0"/>
+            </linearGradient>
+            <linearGradient id="wingGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fdf7ea"/>
+              <stop offset="1" stop-color="#bfd3e2"/>
+            </linearGradient>
+            <linearGradient id="pelicanGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#dbe6ef"/>
+            </linearGradient>
+            <linearGradient id="featherGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fffdf6"/>
+              <stop offset="1" stop-color="#d3e0ec"/>
+            </linearGradient>
+            <linearGradient id="bearGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#c3d5e4"/>
+            </linearGradient>
+            <linearGradient id="beakGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffc43f"/>
+              <stop offset="1" stop-color="#ef741d"/>
+            </linearGradient>
+            <linearGradient id="brassGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe08a"/>
+              <stop offset="1" stop-color="#c88a2b"/>
+            </linearGradient>
+            <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c9efff"/>
+              <stop offset="1" stop-color="#6da8cf"/>
+            </linearGradient>
+            <path id="star" d="M0 -12 L3.5 -3.7 L12.4 -3.7 L5.2 1.9 L7.9 10.4 L0 5.2 L-7.9 10.4 L-5.2 1.9 L-12.4 -3.7 L-3.5 -3.7 Z"/>
+          </defs>
+          <style>
+            .ink { stroke: #262235; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+            .cn { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; }
+            .num { font-family: "Arial Black", "Microsoft YaHei", sans-serif; font-weight: 900; }
+          </style>
+
+          <rect width="1200" height="530" fill="url(#skyGrad)"/>
+          <g id="skyDecor">
+            <g id="sunRays" stroke="#ffe2a8" stroke-width="5" stroke-linecap="round" opacity=".5">
+              <line x1="600" y1="26" x2="600" y2="46"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(30 600 240)"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(60 600 240)"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(90 600 240)"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(120 600 240)"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(150 600 240)"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(180 600 240)"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(210 600 240)"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(240 600 240)"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(270 600 240)"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(300 600 240)"/>
+              <line x1="600" y1="26" x2="600" y2="46" transform="rotate(330 600 240)"/>
+            </g>
+            <circle cx="600" cy="240" r="182" fill="url(#sunGrad)" opacity=".95"/>
+            <circle cx="600" cy="240" r="156" fill="none" stroke="#fff3d0" stroke-width="2" stroke-dasharray="3 11" opacity=".55"/>
+            <g id="cloudL" fill="#ffe8c6" opacity=".82">
+              <g transform="translate(52 128)">
+                <circle cx="30" cy="26" r="18"/><circle cx="58" cy="14" r="24"/><circle cx="90" cy="24" r="20"/><circle cx="114" cy="32" r="13"/>
+                <rect x="12" y="26" width="116" height="19" rx="9.5"/>
+                <path d="M 44 30 q 10 -12 22 -2 q 8 8 20 2" fill="none" stroke="#f2ac86" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </g>
+            <g id="cloudLow" fill="#ffdcb5" opacity=".5">
+              <g transform="translate(86 336) scale(.85)">
+                <circle cx="30" cy="26" r="18"/><circle cx="58" cy="14" r="24"/><circle cx="90" cy="24" r="20"/><circle cx="114" cy="32" r="13"/>
+                <rect x="12" y="26" width="116" height="19" rx="9.5"/>
+              </g>
+            </g>
+            <g id="cloudSmall" fill="#ffe8c6" opacity=".55">
+              <g transform="translate(306 88) scale(.62)">
+                <circle cx="30" cy="26" r="18"/><circle cx="58" cy="14" r="24"/><circle cx="90" cy="24" r="20"/><circle cx="114" cy="32" r="13"/>
+                <rect x="12" y="26" width="116" height="19" rx="9.5"/>
+              </g>
+            </g>
+            <g id="cloudR" fill="#ffe8c6" opacity=".8">
+              <g transform="translate(958 128)">
+                <circle cx="28" cy="30" r="16"/><circle cx="54" cy="16" r="24"/><circle cx="86" cy="24" r="19"/><circle cx="110" cy="32" r="13"/>
+                <rect x="12" y="28" width="112" height="18" rx="9"/>
+                <path d="M 42 32 q 10 -12 22 -2 q 8 8 20 2" fill="none" stroke="#f2ac86" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </g>
+            <g id="streaks" stroke="#ffe7c2" stroke-width="3" stroke-linecap="round" opacity=".3" fill="none">
+              <path d="M-320 76 H-230 M40 76 H130 M400 76 H490 M760 76 H850 M1120 76 H1210 M1480 76 H1570"/>
+              <path d="M-200 126 H-140 M160 126 H220 M520 126 H580 M880 126 H940 M1240 126 H1300 M1600 126 H1660"/>
+              <path d="M-80 206 H-20 M280 206 H340 M640 206 H700 M1000 206 H1060 M1360 206 H1420"/>
+            </g>
+          </g>
+
+          <g id="flight">
+            <!-- 齐天大圣号：尾翼 -->
+            <path d="M 150 480 L 196 356 Q 204 348 216 350 L 254 358 L 300 470 Z" fill="#2f7f86" class="ink" stroke-width="3"/>
+            <path d="M 198 358 L 216 351 L 252 359 L 244 380 L 206 379 Z" fill="#f6c453" class="ink" stroke-width="2"/>
+            <path d="M 206 404 L 272 470 L 236 470 Z" fill="#e4572e" opacity=".92"/>
+            <circle cx="232" cy="420" r="17" fill="#fff6e4" class="ink" stroke-width="2.2"/>
+            <use href="#star" transform="translate(232 420) scale(1.02)" fill="#e4572e"/>
+            <path d="M 112 470 Q 190 452 286 462 L 306 474 Q 200 484 128 482 Z" fill="#f3d9b4" class="ink" stroke-width="2.8"/>
+
+            <!-- 机身 -->
+            <path d="M 166 472 C 198 440 300 428 420 428 L 806 428 C 912 428 1014 440 1082 470 C 1050 508 930 524 780 523 L 328 521 C 248 519 190 500 166 472 Z" fill="url(#planeGrad)" class="ink" stroke-width="3.2"/>
+            <path d="M 192 502 C 390 518 720 520 1054 494 L 1048 507 C 720 528 390 526 212 513 Z" fill="#e4572e"/>
+            <path d="M 220 511 C 400 524 720 524 1044 502" fill="none" stroke="#2f7f86" stroke-width="3.5"/>
+            <g fill="#2a4d69" stroke="#262235" stroke-width="1.5">
+              <circle cx="430" cy="496" r="5"/><circle cx="462" cy="496" r="5"/><circle cx="494" cy="496" r="5"/><circle cx="526" cy="496" r="5"/>
+              <circle cx="558" cy="496" r="5"/><circle cx="590" cy="496" r="5"/><circle cx="622" cy="496" r="5"/><circle cx="654" cy="496" r="5"/>
+              <circle cx="686" cy="496" r="5"/><circle cx="718" cy="496" r="5"/><circle cx="750" cy="496" r="5"/><circle cx="782" cy="496" r="5"/>
+              <circle cx="814" cy="496" r="5"/><circle cx="846" cy="496" r="5"/><circle cx="878" cy="496" r="5"/>
+            </g>
+
+            <!-- 驾驶舱与孙悟空 -->
+            <g id="cockpit">
+              <path d="M 736 442 C 742 378 780 350 822 350 C 864 350 902 378 910 442 Z" fill="#274b63" class="ink" stroke-width="3.2"/>
+              <g id="wukong">
+                <path d="M 786 442 C 792 420 806 408 824 408 C 842 408 858 420 862 442 Z" fill="#e4572e" class="ink" stroke-width="2.6"/>
+                <path d="M 800 417 C 808 425 840 425 848 417" fill="none" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="800" cy="392" r="8" fill="#c98952" class="ink" stroke-width="2.2"/>
+                <circle cx="848" cy="392" r="8" fill="#c98952" class="ink" stroke-width="2.2"/>
+                <circle cx="824" cy="391" r="25" fill="#c98952" class="ink" stroke-width="2.6"/>
+                <ellipse cx="824" cy="396" rx="16" ry="13" fill="#f6d3a8"/>
+                <path d="M 801 382 Q 824 372 847 382" fill="none" stroke="#262235" stroke-width="9" stroke-linecap="round"/>
+                <path d="M 801 382 Q 824 372 847 382" fill="none" stroke="#f6c453" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="817" cy="391" r="2.7" fill="#262235"/><circle cx="831" cy="391" r="2.7" fill="#262235"/>
+                <circle cx="817.9" cy="390.2" r=".9" fill="#fff"/><circle cx="831.9" cy="390.2" r=".9" fill="#fff"/>
+                <path d="M 820 400 Q 824 404 828 400" fill="none" class="ink" stroke-width="2"/>
+                <path d="M 800 442 V 428" fill="none" class="ink" stroke-width="4"/>
+                <path d="M 784 428 H 814" fill="none" class="ink" stroke-width="5"/>
+                <circle cx="788" cy="426" r="6" fill="#f6d3a8" class="ink" stroke-width="2"/>
+                <circle cx="806" cy="426" r="6" fill="#f6d3a8" class="ink" stroke-width="2"/>
+              </g>
+              <path d="M 736 442 C 742 378 780 350 822 350 C 864 350 902 378 910 442 Z" fill="url(#glassGrad)" opacity=".22"/>
+              <path d="M 758 420 C 764 388 786 366 812 358" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+              <path d="M 736 442 C 742 378 780 350 822 350 C 864 350 902 378 910 442 Z" fill="none" class="ink" stroke-width="3.2"/>
+              <path d="M 824 351 V 441" fill="none" stroke="#262235" stroke-width="2" opacity=".35"/>
+              <path d="M 862 360 L 886 336" fill="none" stroke="#262235" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="887" cy="335" r="3.5" fill="#e4572e" class="ink" stroke-width="1.8"/>
+            </g>
+
+            <!-- 机翼 -->
+            <g id="wing">
+              <path d="M 352 456 C 420 440 520 432 610 432 C 720 432 840 438 948 452 L 1032 466 C 950 476 830 482 640 482 C 520 482 420 474 336 460 Z" fill="url(#wingGrad)" class="ink" stroke-width="3.2"/>
+              <path d="M 342 458 L 318 444 L 352 450 Z" fill="#e4572e" class="ink" stroke-width="2"/>
+              <path d="M 362 455 C 432 442 522 435 610 435 C 716 435 838 441 942 454" fill="none" stroke="#e4572e" stroke-width="4.5" opacity=".9" stroke-linecap="round"/>
+              <path d="M 384 464 C 520 470 760 472 986 461" fill="none" stroke="#2f7f86" stroke-width="2" opacity=".5"/>
+              <path d="M 474 440 C 466 451 462 462 464 472 M 762 438 C 774 449 782 461 784 472" fill="none" stroke="#7d97ac" stroke-width="1.6" opacity=".8"/>
+              <circle cx="430" cy="459" r="11" fill="#fff6e4" class="ink" stroke-width="2"/>
+              <use href="#star" transform="translate(430 459) scale(.7)" fill="#e4572e"/>
+              <circle cx="886" cy="458" r="10" fill="#fff6e4" class="ink" stroke-width="2"/>
+              <use href="#star" transform="translate(886 458) scale(.64)" fill="#e4572e"/>
+              <g fill="#7d93a8">
+                <circle cx="500" cy="441" r="1.8"/><circle cx="560" cy="438" r="1.8"/><circle cx="620" cy="437" r="1.8"/><circle cx="700" cy="438" r="1.8"/><circle cx="800" cy="442" r="1.8"/><circle cx="900" cy="452" r="1.8"/>
+              </g>
+            </g>
+
+            <!-- 机头螺旋桨 -->
+            <g id="propeller">
+              <g transform="rotate(0 1082 470)"><path d="M 1082 470 C 1072 450 1073 410 1082 386 C 1091 410 1092 450 1082 470 Z" fill="#f8d27a" class="ink" stroke-width="2.4"/></g>
+              <g transform="rotate(120 1082 470)"><path d="M 1082 470 C 1072 450 1073 410 1082 386 C 1091 410 1092 450 1082 470 Z" fill="#f8d27a" class="ink" stroke-width="2.4"/></g>
+              <g transform="rotate(240 1082 470)"><path d="M 1082 470 C 1072 450 1073 410 1082 386 C 1091 410 1092 450 1082 470 Z" fill="#f8d27a" class="ink" stroke-width="2.4"/></g>
+            </g>
+            <circle cx="1082" cy="470" r="11" fill="#e4572e" class="ink" stroke-width="2.6"/>
+            <circle cx="1078" cy="466" r="3" fill="#fff" opacity=".5"/>
+
+            <!-- 鹈鹕展开的双翅 -->
+            <g id="birdWings">
+              <g id="wingLeft">
+                <path d="M 566 256 C 510 232 470 222 430 214 C 390 205 356 190 330 170 C 400 218 470 248 540 288 Z" fill="url(#featherGrad)" class="ink" stroke-width="3"/>
+                <path d="M 330 170 C 356 190 390 205 430 214 C 412 205 396 192 382 176 C 364 179 346 177 330 170 Z" fill="#2c3e5c" opacity=".92"/>
+                <path d="M 548 266 C 504 246 462 232 418 221 M 534 276 C 494 258 458 244 426 232 M 514 282 C 482 268 454 254 432 242" fill="none" stroke="#a9bccf" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g id="wingRight">
+                <path d="M 636 250 C 690 218 744 190 836 154 C 812 198 744 238 646 284 Z" fill="url(#featherGrad)" class="ink" stroke-width="3"/>
+                <path d="M 836 154 C 814 194 790 214 762 232 C 788 206 808 184 822 158 Z" fill="#2c3e5c" opacity=".92"/>
+                <path d="M 664 252 C 708 226 754 198 806 172 M 664 264 C 708 240 752 214 794 190 M 664 274 C 704 254 742 234 774 212" fill="none" stroke="#a9bccf" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </g>
+
+            <!-- 北极熊与秦始皇 -->
+            <g id="bearUnit">
+              <path d="M 438 166 L 430 198" fill="none" stroke="#262235" stroke-width="20" stroke-linecap="round"/>
+              <path d="M 438 166 L 430 198" fill="none" stroke="#b6c9da" stroke-width="14" stroke-linecap="round"/>
+              <ellipse cx="428" cy="205" rx="13" ry="7" fill="#b6c9da" class="ink" stroke-width="2.4"/>
+              <path d="M 556 172 L 548 232" fill="none" stroke="#262235" stroke-width="20" stroke-linecap="round"/>
+              <path d="M 556 172 L 548 232" fill="none" stroke="#b6c9da" stroke-width="14" stroke-linecap="round"/>
+              <ellipse cx="546" cy="239" rx="14" ry="7" fill="#b6c9da" class="ink" stroke-width="2.4"/>
+              <circle cx="424" cy="146" r="9" fill="#ffffff" class="ink" stroke-width="2.4"/>
+              <ellipse cx="494" cy="157" rx="70" ry="35" transform="rotate(-8 494 157)" fill="url(#bearGrad)" class="ink" stroke-width="3"/>
+              <path d="M 454 174 L 444 202" fill="none" stroke="#262235" stroke-width="22" stroke-linecap="round"/>
+              <path d="M 454 174 L 444 202" fill="none" stroke="#f7fafc" stroke-width="16" stroke-linecap="round"/>
+              <ellipse cx="443" cy="208" rx="15" ry="8" fill="#f7fafc" class="ink" stroke-width="2.6"/>
+              <path d="M 538 178 L 528 222" fill="none" stroke="#262235" stroke-width="22" stroke-linecap="round"/>
+              <path d="M 538 178 L 528 222" fill="none" stroke="#f7fafc" stroke-width="16" stroke-linecap="round"/>
+              <ellipse cx="526" cy="229" rx="16" ry="8" fill="#f7fafc" class="ink" stroke-width="2.6"/>
+              <path d="M 536 170 q 6 6 2 12 M 544 166 q 6 6 3 12" fill="none" stroke="#9fb5ca" stroke-width="2" stroke-linecap="round"/>
+              <path d="M 430 132 C 448 112 486 110 504 126 L 510 148 C 486 142 456 142 434 152 Z" fill="#2f7f86" class="ink" stroke-width="2.6"/>
+              <path d="M 438 132 C 456 118 484 118 498 130 L 501 141 C 482 136 458 137 440 144 Z" fill="none" stroke="#f6c453" stroke-width="2.5"/>
+              <path d="M 532 136 C 548 148 554 170 552 184" fill="none" stroke="#262235" stroke-width="10" stroke-linecap="round"/>
+              <path d="M 532 136 C 548 148 554 170 552 184" fill="none" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/>
+              <rect x="543" y="156" width="9" height="9" rx="2" fill="#f6c453" class="ink" stroke-width="1.8" transform="rotate(12 547 160)"/>
+              <circle cx="583" cy="135" r="9" fill="#dbe6ef" class="ink" stroke-width="2.2"/>
+              <circle cx="557" cy="135" r="10" fill="#ffffff" class="ink" stroke-width="2.4"/>
+              <circle cx="557" cy="136" r="4" fill="#e9b7a8"/>
+              <circle cx="568" cy="160" r="27" fill="url(#bearGrad)" class="ink" stroke-width="3"/>
+              <ellipse cx="595" cy="171" rx="16" ry="12" fill="#f4f0e4" class="ink" stroke-width="2.2"/>
+              <ellipse cx="606" cy="165" rx="6.5" ry="5" fill="#262235"/>
+              <path d="M 600 177 Q 604 182 610 178" fill="none" class="ink" stroke-width="2"/>
+              <circle cx="578" cy="155" r="3.3" fill="#262235"/><circle cx="579.2" cy="154" r="1.1" fill="#ffffff"/>
+              <path d="M 572 148 Q 578 145 584 148" fill="none" class="ink" stroke-width="2"/>
+              <rect x="510" y="130" width="30" height="24" rx="4" fill="url(#brassGrad)" class="ink" stroke-width="2.2"/>
+              <circle cx="515" cy="135" r="1.5" fill="#7a4b12"/><circle cx="515" cy="149" r="1.5" fill="#7a4b12"/><circle cx="535" cy="135" r="1.5" fill="#7a4b12"/>
+              <g id="screw" transform="rotate(0 533 146)">
+                <circle cx="533" cy="146" r="6.5" fill="#f6c453" stroke="#7a4b12" stroke-width="1.8"/>
+                <path d="M 528 146 H 538 M 533 141 V 151" fill="none" stroke="#7a4b12" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="533" cy="146" r="1.8" fill="#7a4b12"/>
+              </g>
+
+              <!-- 秦始皇 -->
+              <g id="qin">
+                <path d="M 434 124 C 442 110 482 108 498 122 C 502 140 490 158 464 162 C 446 156 432 142 434 124 Z" fill="#241f30" stroke="#120e1c" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M 440 148 C 456 160 478 160 492 150" fill="none" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/>
+                <path d="M 464 132 C 468 140 468 150 464 156" fill="none" stroke="#c9372c" stroke-width="3" stroke-linecap="round"/>
+                <path d="M 446 118 C 440 102 442 86 452 78 C 462 72 478 74 486 82 C 494 94 494 108 490 120 Z" fill="#2b2438" stroke="#120e1c" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M 452 81 C 458 90 470 92 480 85" fill="none" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/>
+                <path d="M 458 101 q 6 -6 12 0 q 4 6 10 2" fill="none" stroke="#f6c453" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+                <path d="M 488 88 C 498 100 506 112 512 124" fill="none" stroke="#120e1c" stroke-width="15" stroke-linecap="round"/>
+                <path d="M 488 88 C 498 100 506 112 512 124" fill="none" stroke="#322a42" stroke-width="10" stroke-linecap="round"/>
+                <path d="M 505 113 C 508 118 510 121 513 124" fill="none" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="461" cy="58" r="18" fill="#f2c79d" stroke="#120e1c" stroke-width="2.6"/>
+                <path d="M 447 52 C 446 46 450 41 458 41 L 459 51 Z" fill="#1b1722"/>
+                <path d="M 485 52 C 486 46 482 41 474 41 L 473 51 Z" fill="#1b1722"/>
+                <path d="M 452 54 L 460 57 M 476 57 L 483 53" fill="none" stroke="#1b1722" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="458" cy="61" rx="2.2" ry="1.8" fill="#1b1722"/><ellipse cx="474" cy="61" rx="2.2" ry="1.8" fill="#1b1722"/>
+                <path d="M 466 61 L 464 67 L 469 67" fill="none" stroke="#1b1722" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M 456 71 Q 466 67 476 71" fill="none" stroke="#1b1722" stroke-width="3.4" stroke-linecap="round"/>
+                <path d="M 460 73 C 460 88 468 98 472 100 C 474 90 476 80 474 73 Z" fill="#1b1722"/>
+                <rect x="448" y="38" width="36" height="7" rx="2" fill="#1b1722" stroke="#f6c453" stroke-width="2" transform="rotate(-5 466 42)"/>
+                <g transform="translate(468 34) rotate(-6)">
+                  <rect x="-27" y="-6" width="54" height="7" rx="2" fill="#1b1722" stroke="#f6c453" stroke-width="2"/>
+                  <path d="M 24 1 V 25 M 16 1 V 25 M -24 1 V 24 M -16 1 V 20" fill="none" stroke="#f6c453" stroke-width="1.2"/>
+                  <circle cx="24" cy="7" r="2.2" fill="#e4572e"/><circle cx="24" cy="13" r="2.2" fill="#f6c453"/><circle cx="24" cy="19" r="2.2" fill="#2f7f86"/><circle cx="24" cy="25" r="2.2" fill="#e4572e"/>
+                  <circle cx="16" cy="7" r="2" fill="#f6c453"/><circle cx="16" cy="13" r="2" fill="#2f7f86"/><circle cx="16" cy="19" r="2" fill="#e4572e"/><circle cx="16" cy="25" r="2" fill="#f6c453"/>
+                  <circle cx="-24" cy="6" r="2.2" fill="#2f7f86"/><circle cx="-24" cy="12" r="2.2" fill="#e4572e"/><circle cx="-24" cy="18" r="2.2" fill="#f6c453"/><circle cx="-24" cy="24" r="2.2" fill="#2f7f86"/>
+                  <circle cx="-16" cy="6" r="2" fill="#e4572e"/><circle cx="-16" cy="12" r="2" fill="#f6c453"/><circle cx="-16" cy="18" r="2" fill="#2f7f86"/>
+                </g>
+              </g>
+              <circle cx="513" cy="128" r="6" fill="#f2c79d" stroke="#120e1c" stroke-width="2"/>
+              <g id="qinArm" transform="rotate(0 533 146)">
+                <path d="M 474 88 C 486 88 498 96 506 104" fill="none" stroke="#120e1c" stroke-width="15" stroke-linecap="round"/>
+                <path d="M 474 88 C 486 88 498 96 506 104" fill="none" stroke="#2b2438" stroke-width="10" stroke-linecap="round"/>
+                <path d="M 494 95 C 499 98 503 102 507 105" fill="none" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/>
+                <line x1="494" y1="88" x2="506" y2="104" stroke="#262235" stroke-width="13" stroke-linecap="round"/>
+                <line x1="494" y1="88" x2="506" y2="104" stroke="#e4572e" stroke-width="8" stroke-linecap="round"/>
+                <line x1="504" y1="103" x2="533" y2="146" stroke="#262235" stroke-width="6" stroke-linecap="round"/>
+                <line x1="504" y1="103" x2="533" y2="146" stroke="#d7dee8" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="508" cy="109" r="6.5" fill="#f2c79d" stroke="#120e1c" stroke-width="2"/>
+              </g>
+              <g id="screwFx" fill="none" stroke="#fff3c4" stroke-width="2.5" stroke-linecap="round" opacity=".8">
+                <path d="M 544 134 Q 550 141 546 149"/>
+                <path d="M 554 130 Q 562 141 556 153"/>
+                <path d="M 528 128 Q 536 124 543 129"/>
+              </g>
+            </g>
+
+            <!-- 远侧腿 -->
+            <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+              <path id="legFar" d="M 590 316 L 620 350 L 576 390" stroke="#262235" stroke-width="12"/>
+              <path id="legFarIn" d="M 590 316 L 620 350 L 576 390" stroke="#cf7424" stroke-width="7.5"/>
+            </g>
+            <g id="footFar" transform="translate(576 389)">
+              <path d="M -12 -4 C -4 -10 8 -9 16 -2 C 10 3 0 4 -8 3 C -12 1 -14 -1 -12 -4 Z" fill="#cf7424" class="ink" stroke-width="2.2"/>
+            </g>
+
+            <!-- 自行车 -->
+            <g id="bike" fill="none">
+              <g id="rearWheel">
+                <circle cx="520" cy="388" r="47" stroke="#22202b" stroke-width="7"/>
+                <circle cx="520" cy="388" r="42" stroke="#f6e7c8" stroke-width="1.5" opacity=".55"/>
+                <g id="rearSpokes" stroke="#fff3d6" stroke-width="1.6" opacity=".85">
+                  <path d="M 481 388 H 559 M 520 349 V 427 M 492.4 360.4 L 547.6 415.6 M 547.6 360.4 L 492.4 415.6"/>
+                </g>
+                <circle cx="520" cy="388" r="5.5" fill="#f6c453" stroke="#262235" stroke-width="2"/>
+              </g>
+              <g id="frontWheel">
+                <circle cx="676" cy="388" r="47" stroke="#22202b" stroke-width="7"/>
+                <circle cx="676" cy="388" r="42" stroke="#f6e7c8" stroke-width="1.5" opacity=".55"/>
+                <g id="frontSpokes" stroke="#fff3d6" stroke-width="1.6" opacity=".85">
+                  <path d="M 637 388 H 715 M 676 349 V 427 M 648.4 360.4 L 703.6 415.6 M 703.6 360.4 L 648.4 415.6"/>
+                </g>
+                <circle cx="676" cy="388" r="5.5" fill="#f6c453" stroke="#262235" stroke-width="2"/>
+              </g>
+              <path d="M 469 361 A 58 58 0 0 1 571 361" stroke="#262235" stroke-width="7" stroke-linecap="round"/>
+              <path d="M 469 361 A 58 58 0 0 1 571 361" stroke="#f7e3c0" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M 623 364 A 58 58 0 0 1 729 364" stroke="#262235" stroke-width="7" stroke-linecap="round"/>
+              <path d="M 623 364 A 58 58 0 0 1 729 364" stroke="#f7e3c0" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M 520 381 L 600 377 M 520 395 L 600 407" stroke="#3a3245" stroke-width="2.2"/>
+              <path id="chain" d="M 520 381 L 600 377 M 520 395 L 600 407" stroke="#9c8fae" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <path d="M 520 388 L 600 392 M 520 388 L 574 320 M 600 392 L 574 320 M 574 320 L 646 316 M 600 392 L 652 346 M 646 316 L 654 348 M 654 348 C 662 360 668 374 676 388 M 574 320 L 572 306 M 646 316 L 650 292 M 650 292 C 660 286 672 286 682 290" stroke="#262235" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 520 388 L 600 392 M 520 388 L 574 320 M 600 392 L 574 320 M 574 320 L 646 316 M 600 392 L 652 346 M 646 316 L 654 348 M 654 348 C 662 360 668 374 676 388 M 574 320 L 572 306" stroke="#1f8a8a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 646 316 L 650 292 C 660 286 672 286 682 290" stroke="#f6c453" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="681" cy="290" r="5" fill="#e4572e" stroke="#262235" stroke-width="2"/>
+              <circle cx="574" cy="320" r="5" fill="#f6c453" stroke="#262235" stroke-width="1.8"/>
+              <circle cx="600" cy="392" r="6" fill="#f6c453" stroke="#262235" stroke-width="1.8"/>
+              <circle cx="646" cy="316" r="4.8" fill="#f6c453" stroke="#262235" stroke-width="1.8"/>
+              <circle cx="654" cy="348" r="4.8" fill="#f6c453" stroke="#262235" stroke-width="1.8"/>
+              <path d="M 554 304 C 562 296 590 296 600 304 C 592 312 566 314 556 310 Z" fill="#7a4b2a" class="ink" stroke-width="2.4"/>
+              <g id="chainring" transform="rotate(0 600 392)">
+                <circle cx="600" cy="392" r="15" stroke="#f6c453" stroke-width="4"/>
+                <circle cx="600" cy="392" r="10.5" stroke="#262235" stroke-width="1.5" opacity=".45"/>
+                <path d="M 600 377 V 407 M 587 392 H 613 M 590.8 382.8 L 609.2 401.2 M 609.2 382.8 L 590.8 401.2" stroke="#b9822a" stroke-width="2" opacity=".7"/>
+                <circle cx="600" cy="392" r="3.5" fill="#262235"/>
+              </g>
+              <line id="crankFar" x1="600" y1="392" x2="576" y2="392" stroke="#4a4458" stroke-width="5" stroke-linecap="round"/>
+              <line id="crankNear" x1="600" y1="392" x2="624" y2="392" stroke="#262235" stroke-width="6.5" stroke-linecap="round"/>
+            </g>
+            <g id="pedalFar" transform="translate(576 392)"><rect x="-11" y="-3" width="22" height="6" rx="2.5" fill="#4a4458" class="ink" stroke-width="1.6"/></g>
+            <g id="pedalNear" transform="translate(624 392)"><rect x="-11" y="-3" width="22" height="6" rx="2.5" fill="#f6c453" class="ink" stroke-width="1.6"/></g>
+
+            <!-- 鹈鹕身体、头与长喙 -->
+            <g id="pelicanUpper">
+              <path d="M 556 286 C 540 296 528 304 518 312 C 532 312 542 312 552 308 C 544 318 538 324 534 330 C 550 326 564 320 574 312 Z" fill="#e3ecf5" class="ink" stroke-width="2.4"/>
+              <path d="M 628 268 C 650 250 656 222 690 212" fill="none" stroke="#262235" stroke-width="36" stroke-linecap="round"/>
+              <path d="M 628 268 C 650 250 656 222 690 212" fill="none" stroke="#f3f7fb" stroke-width="30" stroke-linecap="round"/>
+              <path d="M 552 270 C 552 230 592 218 624 232 C 648 244 654 280 642 304 C 630 324 596 326 570 312 C 558 304 550 290 552 270 Z" fill="url(#pelicanGrad)" class="ink" stroke-width="3"/>
+              <path d="M 574 310 C 600 322 626 314 638 296 C 632 320 598 330 574 310 Z" fill="#c3d3e3" opacity=".75"/>
+              <path d="M 562 258 C 574 246 594 240 612 244" fill="none" stroke="#b9cadb" stroke-width="2" stroke-linecap="round"/>
+              <path d="M 578 276 q 12 10 26 4 M 590 288 q 12 6 24 0" fill="none" stroke="#b9cadb" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="704" cy="204" r="27" fill="url(#pelicanGrad)" class="ink" stroke-width="3"/>
+              <path d="M 684 183 C 668 171 656 175 648 186 C 662 183 672 188 680 194 Z" fill="#f5f8fb" class="ink" stroke-width="2.4"/>
+              <ellipse cx="714" cy="198" rx="6.2" ry="6.4" fill="#ffffff" class="ink" stroke-width="2"/>
+              <circle cx="716" cy="198" r="3" fill="#262235"/>
+              <circle cx="717" cy="197" r="1.1" fill="#ffffff"/>
+              <path d="M 704 188 Q 712 184 721 188" fill="none" class="ink" stroke-width="2.6"/>
+              <ellipse id="eyelid" cx="714" cy="198" rx="6.6" ry="0" fill="#f3f7fb" class="ink" stroke-width="2"/>
+              <path d="M 722 212 L 798 214 L 786 224 L 722 224 Z" fill="#7c1f24"/>
+              <g id="pelicanPouch" transform="rotate(4 722 214)">
+                <path d="M 722 212 L 800 215 C 794 238 768 252 744 246 C 730 241 720 228 722 212 Z" fill="url(#beakGrad)" class="ink" stroke-width="2.6"/>
+                <path d="M 738 228 Q 760 240 786 228" fill="none" stroke="#b84e12" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>
+              </g>
+              <path d="M 718 196 C 746 190 786 198 810 208 C 816 211 814 218 806 219 L 722 216 C 716 210 716 200 718 196 Z" fill="url(#beakGrad)" class="ink" stroke-width="2.8"/>
+              <path d="M 740 203 L 751 204" fill="none" stroke="#9c4310" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- 飞行围巾 -->
+            <g id="scarf" transform="translate(638 236)">
+              <path d="M 2 -2 C -18 -10 -38 -14 -62 -28 L -52 -8 C -34 -8 -16 -2 0 6 Z" fill="#e4572e" class="ink" stroke-width="2.2"/>
+              <path d="M 0 2 C -18 0 -34 -4 -54 -10 L -44 10 C -30 6 -14 6 2 8 Z" fill="#f6c453" class="ink" stroke-width="2.2"/>
+              <path d="M -1 -2 L 23 16" fill="none" stroke="#262235" stroke-width="13" stroke-linecap="round"/>
+              <path d="M -1 -2 L 23 16" fill="none" stroke="#e4572e" stroke-width="7.5" stroke-linecap="round"/>
+              <circle cx="0" cy="-1" r="6" fill="#f6c453" class="ink" stroke-width="2.2"/>
+            </g>
+
+            <!-- 近侧腿 -->
+            <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+              <path id="legNear" d="M 598 318 L 640 340 L 624 388" stroke="#262235" stroke-width="13"/>
+              <path id="legNearIn" d="M 598 318 L 640 340 L 624 388" stroke="#f28c28" stroke-width="8"/>
+            </g>
+            <g id="footNear" transform="translate(624 385)">
+              <path d="M -12 -4 C -4 -10 8 -9 16 -2 C 10 3 0 4 -8 3 C -12 1 -14 -1 -12 -4 Z" fill="#f28c28" class="ink" stroke-width="2.2"/>
+            </g>
+
+            <!-- 喊声与答案气泡 -->
+            <g id="shoutMarks" fill="none" stroke="#fff3c4" stroke-width="4" stroke-linecap="round" opacity=".85">
+              <path d="M 782 184 L 778 168"/>
+              <path d="M 794 190 L 800 174"/>
+              <path d="M 768 174 L 758 162"/>
+            </g>
+            <g id="bubble">
+              <path d="M 780 22 H 882 Q 906 22 906 46 V 100 Q 906 124 882 124 H 802 L 764 154 L 778 124 Q 752 124 752 100 V 46 Q 752 22 780 22 Z" fill="#fff7e6" stroke="#c9372c" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M 766 44 Q 768 33 781 31" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="780" cy="43" r="5.5" fill="#f6a12e" stroke="#c9372c" stroke-width="1.8"/>
+              <use href="#star" transform="translate(888 43) scale(.52)" fill="#f6c453" stroke="#c9372c" stroke-width="2.2"/>
+              <text x="821" y="87" text-anchor="middle" class="num" font-size="56" fill="#c9372c">21</text>
+              <text x="872" y="85" class="cn" font-size="21" font-weight="700" fill="#c9372c">颗</text>
+              <text x="829" y="110" text-anchor="middle" class="cn" font-size="12.5" font-weight="700" fill="#7a4a2a">9 圆 + 12 星 = 21</text>
+            </g>
+          </g>
+          <!-- /EDIT -->
+        </svg>
+      </div>
+      <figcaption class="plate">
+        <span>PLATE 03 &nbsp;/&nbsp; <!-- EDIT:plate -->CLOUD CANDY 21<!-- /EDIT --></span>
+        <span class="plate-right">
+          <span class="plate-distance" id="distance">0.0 m</span>
+          <span class="plate-dir">ON THE ROAD &nbsp;→</span>
+        </span>
+      </figcaption>
+    </figure>
+
+    <section class="tools" aria-label="骑行控制与版本切换">
+      <div class="playback">
+        <button type="button" id="play" aria-label="暂停骑行">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path id="play-icon" d="M3 1v10M9 1v10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+          <span id="play-label">暂停骑行</span>
+        </button>
+        <label class="speed" for="speed">
+          速度
+          <input id="speed" type="range" min="0.5" max="2" step="0.25" value="1">
+          <output id="rate" for="speed">1×</output>
+        </label>
+        <button type="button" id="restart">↺ 重新开始</button>
+        <span id="status" class="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="status-text">骑行中</span>
+        </span>
+      </div>
+
+      <div class="edition">
+        <label for="edition">日期 · 模型</label>
+        <select id="edition" aria-label="选择历史模型版本">
+          <option value="versions/2026-12-11-0055-gemini-4-neon.html">2026.12.11 00:55 · Gemini 4 Neon</option>
+          <option value="versions/2026-12-12-1900-codex-gpt-6.3-astra.html">2026.12.12 19:00 · Codex GPT-6.3-Astra</option>
+          <option selected value="versions/2026-12-14-2155-deepseek-flash.html">2026.12.14 21:55 · deepseek-flash</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="meta" aria-label="本次实验档案信息">
+      <div>
+        <span class="meta-label">MODEL LABEL / 模型记录</span>
+        <span class="meta-value" id="model">deepseek-flash</span>
+        <span class="meta-sub">本次实验记录标签（不代表对后端模型身份的独立验证）</span>
+      </div>
+      <div>
+        <span class="meta-label">TESTED AT / 测试时间</span>
+        <time class="meta-value" datetime="2026-12-14T21:55:40+08:00">2026.12.14 · 21:55:40</time>
+        <span class="meta-sub">Asia/Shanghai · UTC+8</span>
+      </div>
+      <div class="meta-note-col">
+        <span class="meta-label">ARCHIVE / 静态留档</span>
+        <span class="meta-value">独立单文件 SVG 实验</span>
+        <span class="meta-sub">零外部依赖，历史版本均可通过上方选择器直接访问。</span>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>PELICAN CYCLE LAB &nbsp;/&nbsp; VOL. 03 &nbsp;/&nbsp; deepseek-flash</span>
+      <time datetime="2026-12-14T21:55:40+08:00">2026-12-14T21:55:40+08:00</time>
+    </footer>
+  </main>
+
+<script>
+  'use strict';
+  const VERSION_ID = '2026-12-14-2155-deepseek-flash';
+  const byId = id => document.getElementById(id);
+  const edition = byId('edition');
+  const root = new URL(location.pathname.includes('/versions/') ? '../' : './', location.href);
+  edition.addEventListener('change', () => location.assign(new URL(edition.value, root)));
+  // The embedded options also work when opened directly from disk.
+  if (location.protocol !== 'file:') {
+    fetch(new URL('versions.json', root)).then(response => response.json()).then(versions => {
+      if (!versions.some(v => v.id === VERSION_ID)) return;
+      edition.replaceChildren(...versions.map(v => {
+        return new Option(`${v.date} ${v.testedAt.slice(11,16)} · ${v.model}`, v.path, v.id === VERSION_ID, v.id === VERSION_ID);
+      }));
+    }).catch(() => { /* Retain the offline archive if the manifest is unavailable. */ });
+  }
+  window.addEventListener('pageshow', () => { edition.value = `versions/${VERSION_ID}.html`; });
+
+  const pi = Math.PI, tau = 2*pi, {sin, cos} = Math;
+  const svg = byId('scene');
+  const transform = (id, value) => byId(id).setAttribute('transform', value);
+  const move = (id, x, y) => transform(id, `translate(${x} ${y})`);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 760px)');
+  let seconds = 0, previous = null, frame = null, rate = 1, playing = !motion.matches;
+
+  // EDIT:motion
+  const HUB_X = 520, HUB_F = 676, HUB_Y = 388, BB_X = 600, BB_Y = 392;
+  const WHEEL_W = 11, CRANK_W = 6, PEDAL_R = 24, THIGH = 48, SHIN = 52;
+  const setD = (id, value) => byId(id).setAttribute('d', value);
+  function legPath(hipX, hipY, footX, footY) {
+    const dx = footX - hipX, dy = footY - hipY, dist = Math.hypot(dx, dy);
+    const reach = Math.min(dist, THIGH + SHIN - 0.01);
+    const along = (THIGH * THIGH - SHIN * SHIN + reach * reach) / (2 * reach);
+    const lift = Math.sqrt(Math.max(0, THIGH * THIGH - along * along));
+    const ux = dx / dist, uy = dy / dist;
+    const kneeX = hipX + along * ux + lift * uy, kneeY = hipY + along * uy - lift * ux;
+    return `M${hipX} ${hipY} L${kneeX.toFixed(1)} ${kneeY.toFixed(1)} L${footX.toFixed(1)} ${footY.toFixed(1)}`;
+  }
+  function draw(t) {
+    const crank = t * CRANK_W;
+    const wheelDeg = ((t * WHEEL_W * 180) / pi) % 360;
+    transform('rearSpokes', `rotate(${wheelDeg.toFixed(2)} ${HUB_X} ${HUB_Y})`);
+    transform('frontSpokes', `rotate(${wheelDeg.toFixed(2)} ${HUB_F} ${HUB_Y})`);
+    transform('chainring', `rotate(${(((crank * 180) / pi) % 360).toFixed(2)} ${BB_X} ${BB_Y})`);
+    byId('chain').setAttribute('stroke-dashoffset', (-(t * 36) % 7).toFixed(2));
+
+    const nearX = BB_X + PEDAL_R * cos(crank), nearY = BB_Y + PEDAL_R * sin(crank);
+    const farX = BB_X - PEDAL_R * cos(crank), farY = BB_Y - PEDAL_R * sin(crank);
+    byId('crankNear').setAttribute('x2', nearX.toFixed(1));
+    byId('crankNear').setAttribute('y2', nearY.toFixed(1));
+    byId('crankFar').setAttribute('x2', farX.toFixed(1));
+    byId('crankFar').setAttribute('y2', farY.toFixed(1));
+    move('pedalNear', nearX, nearY);
+    move('pedalFar', farX, farY);
+    move('footNear', nearX, nearY - 3);
+    move('footFar', farX, farY - 3);
+    const nearLeg = legPath(598, 318, nearX, nearY - 4);
+    const farLeg = legPath(590, 316, farX, farY - 4);
+    setD('legNear', nearLeg); setD('legNearIn', nearLeg);
+    setD('legFar', farLeg); setD('legFarIn', farLeg);
+
+    const bob = 1.6 * sin(2 * crank + 0.4);
+    move('pelicanUpper', 0, bob.toFixed(2));
+    transform('scarf', `translate(638 236) rotate(${(7 * sin(4 * t) + 3).toFixed(2)})`);
+    const flap = 1.8 * sin(2 * crank);
+    transform('wingLeft', `rotate(${flap.toFixed(2)} 566 256)`);
+    transform('wingRight', `rotate(${(-flap).toFixed(2)} 636 250)`);
+    move('bearUnit', 0, (1.2 * sin(2 * crank + 0.4)).toFixed(2));
+
+    transform('qinArm', `rotate(${(13 * sin(7.5 * t)).toFixed(2)} 533 146)`);
+    transform('screw', `rotate(${((t * 380) % 360).toFixed(1)} 533 146)`);
+    byId('screwFx').setAttribute('opacity', (0.35 + 0.65 * Math.abs(sin(7.5 * t))).toFixed(2));
+
+    transform('pelicanPouch', `rotate(${(4 + 3.5 * sin(9 * t)).toFixed(2)} 722 214)`);
+    byId('eyelid').setAttribute('ry', t % 3.6 < 0.14 ? '6.6' : '0');
+    byId('shoutMarks').setAttribute('opacity', (0.45 + 0.55 * Math.abs(sin(6 * t))).toFixed(2));
+    const pulse = 1 + 0.022 * sin(6 * t);
+    transform('bubble', `translate(829 78) scale(${pulse.toFixed(4)}) translate(-829 -78)`);
+
+    move('flight', 0, (2.2 * sin(1.5 * t)).toFixed(2));
+    transform('sunRays', `rotate(${((t * 2.5) % 360).toFixed(2)} 600 240)`);
+    transform('propeller', `rotate(${((t * 760) % 360).toFixed(1)} 1082 470)`);
+    move('cloudL', 8 * sin(0.4 * t), 0);
+    move('cloudR', -9 * sin(0.36 * t + 1), 0);
+    move('cloudSmall', 5 * sin(0.5 * t + 2), 0);
+    move('streaks', -((t * 130) % 360), 0);
+    return t * 7.5;
+  }
+  function layoutScene(small) {
+    byId('skyDecor').setAttribute('opacity', small ? 0.75 : 1);
+  }
+  // /EDIT
+
+  function render() {
+    const metres = draw(seconds);
+    byId('distance').textContent = metres < 1000 ? `${metres.toFixed(1)} m` : `${(metres/1000).toFixed(2)} km`;
+  }
+  function resize() {
+    const small = compact.matches;
+    svg.setAttribute('viewBox', small ? '280 0 640 530' : '0 0 1200 530');
+    layoutScene(small);
+    render();
+  }
+  function tick(now) {
+    if (previous !== null) seconds += Math.min(.1,(now-previous)/1000)*rate;
+    previous = now;
+    render();
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    previous = null;
+    const action = playing ? '暂停骑行' : '继续骑行';
+    byId('play').title = action;
+    byId('play').setAttribute('aria-label',action);
+    byId('play-label').textContent = action;
+    const icon = byId('play-icon');
+    icon.setAttribute('d', playing ? 'M3 1v10M9 1v10' : 'M3 1.5L10.5 6L3 10.5Z');
+    icon.setAttribute('fill', playing ? 'none' : 'currentColor');
+    icon.setAttribute('stroke-width', playing ? '2.8' : '1.2');
+    byId('status').classList.toggle('paused', !playing);
+    byId('status-text').textContent = playing ? '骑行中'
+      : motion.matches && seconds === 0 ? '已减弱动态 · 点击播放' : '已暂停';
+    if (playing && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  byId('play').addEventListener('click', () => { playing = !playing; sync(); });
+  byId('restart').addEventListener('click', () => { seconds = 0; render(); sync(); });
+  byId('speed').addEventListener('input', event => {
+    rate = Number(event.target.value);
+    byId('rate').value = `${rate}×`;
+  });
+  document.addEventListener('visibilitychange', sync);
+  motion.addEventListener('change', () => { if (motion.matches) { playing = false; sync(); } });
+  compact.addEventListener('change',resize);
+  resize();
+  sync();
+</script>
+</body>
+</html>
